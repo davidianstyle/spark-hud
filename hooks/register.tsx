@@ -529,6 +529,7 @@ const THEMES: Theme[] = [
   { name: 'Forest', stops: ['#1F4D33', '#2F7A4E', '#6BAA75'], chip: '#1A201C', text: '#E3EAE4' },
   { name: 'Ink & Bone', stops: ['#57534E', '#A8A29E', '#E7E5E4'], chip: '#1C1B1A', text: '#F5F5F4' },
   { name: 'Wine', stops: ['#4C0519', '#881337', '#C2546F'], chip: '#1F1A1C', text: '#F1E7EA' },
+  { name: 'Plum', stops: ['#4C1D95', '#7C3AED', '#A78BFA'], chip: '#1C1A22', text: '#EDE9FE' },
 ]
 
 const OK = '#6BAA75'
