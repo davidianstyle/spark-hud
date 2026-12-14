@@ -198,5 +198,31 @@ test('stale or odd readings: a reset in the past, NaN-free numbers, a bad saved 
   expect(text.includes('NaN')).toBe(false)
   expect(text.includes('undefined')).toBe(false)
   expect(text.includes('Infinity')).toBe(false)
-  expect(await band.find({ text: /theme Claude/ })).toBeDefined()
+  expect(await band.find({ text: /theme Plum/ })).toBeDefined()
+})
+
+test('a /clear keeps the saved theme', async ($, on) => {
+  mock.clock(on, { now: 10 * 3600_000 })
+  mock.store(on, { theme: 3 })
+  let isCleared = false
+  on('state.get', ($, e, next) => (isCleared && e.key === 'theme' ? { value: { value: undefined, version: 0 } } : next(e)))
+  on('session.usage', () => ({ value: { startedAt: 0, context: { tokens: 0, window: 0, percent: 0 }, rateLimits: [] } }))
+  on('session.model', () => ({ value: '' }))
+  on('agent.list', () => ({ value: [] }))
+  on('session.id', () => ({ value: 'me' }))
+  on('command.register', ($, e) => ({ value: { command: e.name } }))
+  on('session.start', ($, e) => ({ cwd: e.cwd }))
+  on('fs.exists', () => ({ value: false }))
+  on('fs.write', () => ({ value: undefined }))
+  mock.env(on, {})
+  await $.session.start({ cwd: '/', surface: 'terminal', isInteractive: true })
+  const props = { hasSurvey: false, isWorking: false, maxRows: 40, bodyColumns: 120, scroll: SCROLL, view: {} }
+  const band = await $.ui.mount({ plugin: 'spark-hud', surface: 'terminal', component: 'AbovePrompt', props })
+  await band.press({ key: 'toggle' })
+  expect(await band.find({ text: /theme Slate & Blue/ })).toBeDefined()
+  // a /clear starts the session's state over (never written: undefined at version 0) and fires no session.start
+  isCleared = true
+  await band.press({ key: 'toggle' })
+  await band.press({ key: 'toggle' })
+  expect(await band.find({ text: /theme Slate & Blue/ })).toBeDefined()
 })

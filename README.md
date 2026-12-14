@@ -77,7 +77,7 @@ It is built for people who run long sessions on a **Pro or Max subscription** an
 
 ## Themes
 
-Eight calm palettes: a dark neutral plus one accent color, starting with **Claude** orange. The theme **only changes when you ask**: press `◐ theme` or run `/hud-theme` to switch to the next one, and your pick is remembered for new sessions.
+Eight calm palettes: a dark neutral plus one accent color, starting on **Plum**. The theme **only changes when you ask**: press `◐ theme` or run `/hud-theme` to switch to the next one, and your pick is remembered for new sessions.
 
 <img src="assets/themes.svg" alt="The themes: Claude, Black & Red, Graphite & Amber, Slate & Blue, Forest, Ink & Bone, Wine, Plum" width="100%">
 

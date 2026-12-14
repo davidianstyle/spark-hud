@@ -42,11 +42,13 @@ test('the band shows context, 5h limit and cost, and expands', async ($, on) => 
     expect(await ui.find({ text: /autocompact|No reading|pace|↻/ })).toBeDefined()
 
     // the theme stays put over time and changes only on a press
-    const before = (await ui.findAll({ text: /theme Claude/ })).length
+    const before = (await ui.findAll({ text: /theme Plum/ })).length
     await ui.advance(20 * 60 * 1000)
-    expect((await ui.findAll({ text: /theme Claude/ })).length).toBe(before)
+    expect((await ui.findAll({ text: /theme Plum/ })).length).toBe(before)
     await ui.press({ key: 'theme' })
-    expect(await ui.find({ text: /theme Black & Red/ })).toBeDefined()
+    expect(await ui.find({ text: /theme Claude/ })).toBeDefined()
+    // seven more presses: all eight themes, back to the start for the next surface
+    await ui.press({ key: 'theme' })
     await ui.press({ key: 'theme' })
     await ui.press({ key: 'theme' })
     await ui.press({ key: 'theme' })

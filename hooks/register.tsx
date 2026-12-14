@@ -30,7 +30,13 @@ const usage = atom({ plugin: 'spark-hud', key: 'usage' } as const, null)
 const breakdown = atom({ plugin: 'spark-hud', key: 'breakdown' } as const, null)
 const agents = atom({ plugin: 'spark-hud', key: 'agents' } as const, [])
 const peers = atom({ plugin: 'spark-hud', key: 'peers' } as const, [])
-const themeIdx = atom({ plugin: 'spark-hud', key: 'theme' } as const, 0)
+// -1: no theme picked in this session yet, so draw the saved one. A /clear puts the
+// atom back here and fires no session.start, which is why the pick is not kept in it alone.
+const themeIdx = atom({ plugin: 'spark-hud', key: 'theme' } as const, -1)
+// The pick kept in the store, read at session.start. 7 = Plum in THEMES below: a fresh install's.
+let savedTheme = 7
+/** The theme index to draw for what the atom holds. */
+const pickTheme = (n: number) => (n < 0 ? savedTheme : n)
 const viewerAgent = atom({ plugin: 'spark-hud', key: 'viewerAgent' } as const, null)
 const viewerRows = atom({ plugin: 'spark-hud', key: 'viewerRows' } as const, [])
 const stats = atom({ plugin: 'spark-hud', key: 'stats' } as const, INITIAL_STATS)
@@ -544,7 +550,8 @@ function themeOf(i: number): Theme {
 
 /** The next theme, remembered in the store so new sessions start with it. */
 async function nextTheme($: EngineInterface): Promise<Theme> {
-  const i = await update($, themeIdx, n => (((n + 1) % THEMES.length) + THEMES.length) % THEMES.length)
+  const i = await update($, themeIdx, n => (pickTheme(n) + 1) % THEMES.length)
+  savedTheme = i
   await $.store.set('theme', i).catch(() => undefined)
   return themeOf(i)
 }
@@ -615,7 +622,7 @@ async function view($: EngineInterface, surface: string): Promise<View> {
     read($, motionAtom),
     read($, cacheTtl),
   ])
-  const t = themeOf(ti)
+  const t = themeOf(pickTheme(ti))
   const gfx = surface !== 'terminal'
   return { f, at, u, b, s, ag, pe, t, ttl, still: m === 'off', gfx, ink: gfx ? 'text' : t.text, mute: gfx ? 'inactive' : MUTED }
 }
@@ -1569,7 +1576,10 @@ export const register: Register = (on, options) => {
     await update($, motionAtom, () => rt.motion)
     await update($, cacheTtl, () => rt.cacheTtl)
     const saved = await $.store.get('theme').catch(() => undefined)
-    if (typeof saved === 'number' && Number.isInteger(saved)) await update($, themeIdx, () => saved)
+    if (typeof saved === 'number' && Number.isInteger(saved) && saved >= 0) {
+      savedTheme = saved
+      await update($, themeIdx, () => saved)
+    }
     await update($, now, () => at)
     await refreshUsage($).catch(() => undefined)
 
